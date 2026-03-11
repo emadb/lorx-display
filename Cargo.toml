@@ -1,0 +1,94 @@
+[package]
+edition      = "2024"
+name         = "wifi-async-http"
+rust-version = "1.88"
+version      = "0.1.0"
+
+[[bin]]
+name = "wifi-async-http"
+path = "./src/bin/main.rs"
+
+[dependencies]
+reqwless = { version = "0.13.0", default-features = false, features = [
+    "embedded-tls",
+] }
+
+esp-hal = { version = "~1.0", features = ["defmt", "esp32", "unstable"] }
+
+esp-rtos = { version = "0.2.0", features = [
+  "defmt",
+  "embassy",
+  "esp-alloc",
+  "esp-radio",
+  "esp32",
+] }
+
+defmt                  = "1.0.1"
+esp-bootloader-esp-idf = { version = "0.4.0", features = ["defmt", "esp32"] }
+embedded-graphics = "0.8.1"
+
+epd-waveshare = { features = [
+  "graphics",
+], git = "https://github.com/ImplFerris/epd-waveshare", branch = "1in54_v2_fix" }
+
+embassy-net = { version = "0.7.1", features = [
+  "defmt",
+  "dhcpv4",
+  "medium-ethernet",
+  "tcp",
+  "udp",
+  "dns"
+] }
+embedded-io = { version = "0.7.1", features = ["defmt"] }
+embedded-io-async = { version = "0.7.0", features = ["defmt"] }
+esp-alloc = { version = "0.9.0", features = ["defmt"] }
+esp-println = { version = "0.16.1", features = ["defmt-espflash", "esp32"] }
+# for more networking protocol support see https://crates.io/crates/edge-net
+embassy-executor = { version = "0.9.1", features = ["defmt"] }
+embassy-time = { version = "0.5.0", features = ["defmt"] }
+embedded-hal-bus = { version = "0.3" }
+heapless = { version = "0.9.2", features = ["serde"] }
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+esp-radio = { version = "0.17.0", features = [
+  "defmt",
+  "esp-alloc",
+  "esp32",
+  "smoltcp",
+  "unstable",
+  "wifi",
+] }
+smoltcp = { version = "0.12.0", default-features = false, features = [
+  "defmt",
+  "medium-ethernet",
+  "multicast",
+  "proto-dhcpv4",
+  "proto-dns",
+  "proto-ipv4",
+  "socket-dns",
+  "socket-icmp",
+  "socket-raw",
+  "socket-tcp",
+  "socket-udp",
+  "dns-max-server-count-4", 
+] }
+
+critical-section = "1.2.0"
+static_cell      = "2.1.1"
+serde-json-core = "0.6.0"
+
+[build-dependencies]
+dotenvy = "0.15"
+
+[profile.dev]
+# Rust debug is too slow.
+# For debug builds always builds with some optimization
+opt-level = "s"
+
+[profile.release]
+codegen-units    = 1     # LLVM can perform better optimizations using a single thread
+debug            = 2
+debug-assertions = false
+incremental      = false
+lto              = 'fat'
+opt-level        = 's'
+overflow-checks  = false
